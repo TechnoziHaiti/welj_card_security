@@ -147,7 +147,10 @@ export function CardsListClient({ initialCards, currentStatusFilter, searchQuery
       const existingCount = cards.filter((c) => c.member_id === oldCard.member_id).length;
       const baseCode = oldCard.members?.client_code || oldCard.members?.member_code || oldCard.card_identifier.replace(/^WELJ-?/i, '').split('-')[0];
       const newCardIdentifier = generateCardIdentifier(baseCode, existingCount > 0 ? `R${existingCount}` : undefined);
-      const expiresAt = calculateExpirationDate(now);
+      const memberCreationDate = oldCard.members?.created_at
+        ? new Date(oldCard.members.created_at)
+        : now;
+      const expiresAt = calculateExpirationDate(memberCreationDate);
 
       const { data: newCard, error: createError } = await supabase
         .from('cards')
@@ -155,6 +158,7 @@ export function CardsListClient({ initialCards, currentStatusFilter, searchQuery
           member_id: oldCard.member_id,
           card_identifier: newCardIdentifier,
           qr_token_hash: tokenHash,
+          created_at: memberCreationDate.toISOString(),
           expires_at: expiresAt.toISOString(),
           status: 'active',
           renewed_from_card_id: oldCard.id,

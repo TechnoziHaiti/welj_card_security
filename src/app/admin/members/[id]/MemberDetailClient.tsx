@@ -142,6 +142,37 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
       }
 
       setMember(data as Member);
+
+      // La date d’adhésion pilote la date de validité des cartes actives du membre.
+      const activeCards = cards.filter((card) =>
+        card.status !== 'revoquee' && card.status !== 'expiree'
+      );
+
+      for (const card of activeCards) {
+        const expiresAt = calculateExpirationDate(new Date(updatedAdhesionIso));
+        const { data: updatedCard, error: cardUpdateError } = await supabase
+          .from('cards')
+          .update({
+            created_at: updatedAdhesionIso,
+            expires_at: expiresAt.toISOString(),
+          })
+          .eq('id', card.id)
+          .select()
+          .single();
+
+        if (cardUpdateError) {
+          throw new Error(`Erreur lors de la mise à jour de la carte ${card.card_identifier}: ${cardUpdateError.message}`);
+        }
+
+        if (updatedCard) {
+          setCards((currentCards) =>
+            currentCards.map((currentCard) =>
+              currentCard.id === card.id ? (updatedCard as Card) : currentCard
+            )
+          );
+        }
+      }
+
       setIsEditing(false);
       setMessage({ text: 'Informations du membre mises à jour avec succès.', type: 'success' });
       router.refresh();
@@ -195,8 +226,8 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
       const existingCount = cards.filter((c) => c.member_id === member.id).length;
       const baseCode = member.client_code || member.member_code || 'MEMBRE';
       const cardIdentifier = generateCardIdentifier(baseCode, existingCount > 0 ? `R${existingCount}` : undefined);
-      const now = new Date();
-      const expiresAt = calculateExpirationDate(now);
+      const cardCreationDate = new Date(member.created_at);
+      const expiresAt = calculateExpirationDate(cardCreationDate);
 
       const { data, error } = await supabase
         .from('cards')
@@ -204,7 +235,7 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
           member_id: member.id,
           card_identifier: cardIdentifier,
           qr_token_hash: tokenHash,
-          created_at: now.toISOString(),
+          created_at: cardCreationDate.toISOString(),
           expires_at: expiresAt.toISOString(),
           status: 'active',
         })
@@ -269,7 +300,8 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
       const existingCount = cards.filter((c) => c.member_id === member.id).length;
       const baseCode = member.client_code || member.member_code || 'MEMBRE';
       const cardIdentifier = generateCardIdentifier(baseCode, `R${existingCount}`);
-      const expiresAt = calculateExpirationDate(now);
+      const cardCreationDate = new Date(member.created_at);
+      const expiresAt = calculateExpirationDate(cardCreationDate);
 
       const { data: newCard, error: newCardError } = await supabase
         .from('cards')
@@ -277,7 +309,7 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
           member_id: member.id,
           card_identifier: cardIdentifier,
           qr_token_hash: tokenHash,
-          created_at: now.toISOString(),
+          created_at: cardCreationDate.toISOString(),
           expires_at: expiresAt.toISOString(),
           status: 'active',
           renewed_from_card_id: oldCard.id,
@@ -356,6 +388,8 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
       const existingCount = cards.filter((c) => c.member_id === member.id).length;
       const baseCode = member.client_code || member.member_code || 'MEMBRE';
       const cardIdentifier = generateCardIdentifier(baseCode, `R${existingCount}`);
+      const cardCreationDate = new Date(member.created_at);
+      const replacementExpiresAt = calculateExpirationDate(cardCreationDate);
 
       const { data: newCard, error: newCardError } = await supabase
         .from('cards')
@@ -363,8 +397,8 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
           member_id: member.id,
           card_identifier: cardIdentifier,
           qr_token_hash: tokenHash,
-          created_at: now.toISOString(),
-          expires_at: oldCard.expires_at, // Continuité : conserve l'échéance originale
+          created_at: cardCreationDate.toISOString(),
+          expires_at: replacementExpiresAt.toISOString(),
           status: 'active',
           renewed_from_card_id: oldCard.id,
         })
