@@ -14,6 +14,7 @@ import {
   Sparkles,
   User,
   KeyRound,
+  Phone,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { QrCodeModal } from '@/components/QrCodeModal';
@@ -28,6 +29,7 @@ export default function NewMemberPage() {
   // 1. Informations d'identité
   const [lastName, setLastName] = useState('');
   const [firstName, setFirstName] = useState('');
+  const [phone, setPhone] = useState('');
   const [clientCode, setClientCode] = useState('');
   const [accountType, setAccountType] = useState<AccountType>('Platinum');
 
@@ -104,12 +106,14 @@ export default function NewMemberPage() {
 
       const adhesionDateObj = new Date(`${creationDate}T12:00:00.000Z`);
       const adhesionIso = adhesionDateObj.toISOString();
+      const enteredPhone = phone.trim() || null;
 
       const firstAttempt = await supabase
         .from('members')
         .insert({
           first_name: firstName.trim(),
           last_name: lastName.trim(),
+          phone: enteredPhone,
           account_type: accountType,
           member_code: enteredClientCode,
           client_code: enteredClientCode,
@@ -131,6 +135,7 @@ export default function NewMemberPage() {
             .insert({
               first_name: firstName.trim(),
               last_name: lastName.trim(),
+              phone: enteredPhone,
               account_type: accountType,
               client_code: enteredClientCode,
               status: 'actif',
@@ -148,6 +153,7 @@ export default function NewMemberPage() {
             .insert({
               first_name: firstName.trim(),
               last_name: lastName.trim(),
+              phone: enteredPhone,
               account_type: accountType,
               member_code: enteredClientCode,
               status: 'actif',
@@ -282,6 +288,26 @@ export default function NewMemberPage() {
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   className="w-full px-4 py-3 text-sm bg-stone-50 border border-stone-300 rounded-xl text-slate-900 placeholder:text-stone-400 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="phone"
+                className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2"
+              >
+                Numéro de Téléphone <span className="text-slate-400 font-normal normal-case">(optionnel)</span>
+              </label>
+              <div className="relative">
+                <Phone size={16} className="absolute left-3.5 top-3.5 text-stone-400" />
+                <input
+                  id="phone"
+                  type="tel"
+                  placeholder="Ex: +509 3712-3456"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 text-sm bg-stone-50 border border-stone-300 rounded-xl text-slate-900 placeholder:text-stone-400 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all"
                 />
               </div>
             </div>

@@ -49,6 +49,7 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
   const [isEditing, setIsEditing] = useState(false);
   const [editFirstName, setEditFirstName] = useState(member.first_name);
   const [editLastName, setEditLastName] = useState(member.last_name);
+  const [editPhone, setEditPhone] = useState(member.phone || '');
   const [editClientCode, setEditClientCode] = useState(member.client_code || member.member_code || '');
   const [editAccountType, setEditAccountType] = useState<AccountType>(member.account_type);
   const [editAdhesionDate, setEditAdhesionDate] = useState(
@@ -73,6 +74,7 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
 
     try {
       const editCode = editClientCode.trim();
+      const cleanedPhone = editPhone.trim() || null;
       const updatedAdhesionIso = editAdhesionDate
         ? new Date(`${editAdhesionDate}T12:00:00.000Z`).toISOString()
         : member.created_at;
@@ -85,6 +87,7 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
         .update({
           first_name: editFirstName.trim(),
           last_name: editLastName.trim(),
+          phone: cleanedPhone,
           member_code: editCode,
           client_code: editCode,
           account_type: editAccountType,
@@ -106,6 +109,7 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
             .update({
               first_name: editFirstName.trim(),
               last_name: editLastName.trim(),
+              phone: cleanedPhone,
               client_code: editCode,
               account_type: editAccountType,
               created_at: updatedAdhesionIso,
@@ -123,6 +127,7 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
             .update({
               first_name: editFirstName.trim(),
               last_name: editLastName.trim(),
+              phone: cleanedPhone,
               member_code: editCode,
               account_type: editAccountType,
               created_at: updatedAdhesionIso,
@@ -657,6 +662,15 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
 
               <div>
                 <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+                  Téléphone
+                </span>
+                <span className="font-semibold text-slate-900 text-xs mt-0.5 block">
+                  {member.phone ? member.phone : <span className="text-slate-400 italic font-normal">Non renseigné</span>}
+                </span>
+              </div>
+
+              <div>
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
                   Type de Compte
                 </span>
                 <span className="inline-block mt-1 px-2.5 py-1 rounded-md bg-stone-100 border border-stone-200 text-slate-800 font-semibold text-xs">
@@ -762,6 +776,19 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 uppercase mb-1">
+                  Numéro de Téléphone <span className="text-slate-400 font-normal normal-case">(optionnel)</span>
+                </label>
+                <input
+                  type="tel"
+                  placeholder="Ex: +509 3712-3456"
+                  value={editPhone}
+                  onChange={(e) => setEditPhone(e.target.value)}
+                  className="w-full px-3 py-2 bg-stone-50 border border-stone-300 text-slate-900 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 uppercase mb-1">
                   Type de compte
                 </label>
                 <select
@@ -807,6 +834,7 @@ export function MemberDetailClient({ initialMember, initialCards, isAdmin = true
                     setIsEditing(false);
                     setEditFirstName(member.first_name);
                     setEditLastName(member.last_name);
+                    setEditPhone(member.phone || '');
                     setEditClientCode(member.client_code || member.member_code || '');
                     setEditAccountType(member.account_type);
                     setEditAdhesionDate(

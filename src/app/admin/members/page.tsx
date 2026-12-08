@@ -15,6 +15,7 @@ import { getCurrentUserRole } from '@/lib/auth-helpers';
 import { StatusBadge } from '@/components/StatusBadge';
 import { formatDateFr } from '@/lib/dates';
 import { Member, Card } from '@/types/database';
+import { ExportMembersExcelButton } from './ExportMembersExcelButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,13 +61,14 @@ export default async function MembersListPage({ searchParams }: PageProps) {
     console.error('Erreur chargement membres:', err);
   }
 
-  // Filtrage local pour la recherche plein texte (nom, prénom, code client)
+  // Filtrage local pour la recherche plein texte (nom, prénom, code client, téléphone)
   if (q && q.trim()) {
     const term = q.trim().toLowerCase();
     members = members.filter(
       (m) =>
         m.first_name.toLowerCase().includes(term) ||
         m.last_name.toLowerCase().includes(term) ||
+        (m.phone && m.phone.toLowerCase().includes(term)) ||
         (m.client_code && m.client_code.toLowerCase().includes(term)) ||
         (m.member_code && m.member_code.toLowerCase().includes(term))
     );
@@ -109,7 +111,7 @@ export default async function MembersListPage({ searchParams }: PageProps) {
               type="text"
               name="q"
               defaultValue={q || ''}
-              placeholder="Rechercher par nom, prénom ou code client..."
+              placeholder="Rechercher par nom, prénom, code client ou téléphone..."
               className="w-full pl-9 pr-4 py-2 text-xs bg-stone-50 border border-stone-300 rounded-xl text-slate-900 placeholder:text-stone-400 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none"
             />
           </div>
@@ -157,6 +159,13 @@ export default async function MembersListPage({ searchParams }: PageProps) {
           >
             Inactifs
           </Link>
+
+          <ExportMembersExcelButton
+            members={members}
+            statusFilter={status}
+            accountTypeFilter={account_type}
+            searchQuery={q}
+          />
         </div>
       </div>
 
@@ -190,6 +199,7 @@ export default async function MembersListPage({ searchParams }: PageProps) {
                 <tr className="bg-stone-100 text-stone-600 border-b border-stone-200 font-semibold uppercase tracking-wider text-[10px]">
                   <th className="py-3.5 px-4">Code Client</th>
                   <th className="py-3.5 px-4">Nom et Prénom</th>
+                  <th className="py-3.5 px-4">Téléphone</th>
                   <th className="py-3.5 px-4">Type de Compte</th>
                   <th className="py-3.5 px-4">Carte Associée</th>
                   <th className="py-3.5 px-4">Date d&apos;Adhésion</th>
@@ -213,6 +223,13 @@ export default async function MembersListPage({ searchParams }: PageProps) {
                         <span className="font-bold text-slate-900 block">
                           {member.last_name} {member.first_name}
                         </span>
+                      </td>
+                      <td className="py-3 px-4 text-slate-600">
+                        {member.phone ? (
+                          <span>{member.phone}</span>
+                        ) : (
+                          <span className="text-slate-400">-</span>
+                        )}
                       </td>
                       <td className="py-3 px-4">
                         <span className="inline-block px-2 py-0.5 rounded-md bg-stone-100 text-slate-700 font-medium text-[11px] border border-stone-200">

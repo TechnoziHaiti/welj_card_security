@@ -18,6 +18,7 @@ export interface Member {
   member_code?: string | null;
   first_name: string;
   last_name: string;
+  phone?: string | null;
   account_type: AccountType;
   status: MemberStatus;
   created_at: string;
@@ -101,6 +102,7 @@ export interface Database {
           member_code?: string;
           first_name: string;
           last_name: string;
+          phone?: string | null;
           account_type?: AccountType;
           status?: MemberStatus;
           created_at?: string;
@@ -112,6 +114,7 @@ export interface Database {
           member_code?: string;
           first_name?: string;
           last_name?: string;
+          phone?: string | null;
           account_type?: AccountType;
           status?: MemberStatus;
           created_at?: string;
